@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
@@ -63,13 +64,13 @@ public class FillCauldronBehavior extends DefaultDispenseItemBehavior {
         case NOOP:
           return stack;
         case FALLBACK:
-          return fallbackBehavior.dispense(pointer, stack);
+          return this.emptyItem == Items.BUCKET ? stack : fallbackBehavior.dispense(pointer, stack);
         case CONTINUE:
           break;
       }
     } catch (Exception e) {
       FillCauldronBehavior.LOGGER.error("Failed to fill cauldron", e);
-      return fallbackBehavior.dispense(pointer, stack);
+      return this.emptyItem == Items.BUCKET ? stack : fallbackBehavior.dispense(pointer, stack);
     }
 
     // play the fill sound

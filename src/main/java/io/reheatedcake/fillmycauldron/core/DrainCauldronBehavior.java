@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.dispenser.BlockSource;
@@ -66,7 +67,7 @@ public class DrainCauldronBehavior extends DefaultDispenseItemBehavior {
     // find a drainable behavior for the cauldron
     var drainer = findDrainer(block, stack);
     if (drainer == null) {
-      return fallbackBehavior.dispense(pointer, stack);
+      return stack.getItem() == Items.BUCKET ? stack : fallbackBehavior.dispense(pointer, stack);
     }
 
     // attempt to drain the cauldron
@@ -75,13 +76,13 @@ public class DrainCauldronBehavior extends DefaultDispenseItemBehavior {
         case NOOP:
           return stack;
         case FALLBACK:
-          return fallbackBehavior.dispense(pointer, stack);
+          return stack.getItem() == Items.BUCKET ? stack : fallbackBehavior.dispense(pointer, stack);
         case CONTINUE:
           break;
       }
     } catch (Exception e) {
       FillCauldronBehavior.LOGGER.error("Failed to drain cauldron", e);
-      return fallbackBehavior.dispense(pointer, stack);
+      return stack.getItem() == Items.BUCKET ? stack : fallbackBehavior.dispense(pointer, stack);
     }
 
     // play the filled container sound
